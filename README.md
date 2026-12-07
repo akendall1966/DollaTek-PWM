@@ -1,12 +1,13 @@
 # XY-LPWM Serial Controller
 
-A Python/Tkinter app for controlling the XY-LPWM PWM signal generator over TTL
+A Python/PySide6 app for controlling the XY-LPWM PWM signal generator over TTL
 UART. It supports frequency and duty settings, continuous or timed output,
 linear and stepped duty ramps, and active-low inversion.
 
 ## Requirements and launch
 
-- Python 3.10 or later with Tk support
+- Python 3.10 or later
+- PySide6
 - USB-to-TTL serial adapter and `pyserial`
 
 ```powershell
