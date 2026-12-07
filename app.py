@@ -7,7 +7,7 @@ import queue
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -42,6 +42,9 @@ class PwmApp(QMainWindow):
         self._text_fields: dict[str, QLineEdit] = {}
         self._checks: dict[str, QCheckBox] = {}
         self._build_ui()
+        style_hints = QApplication.styleHints()
+        style_hints.colorSchemeChanged.connect(self._apply_theme)
+        self._apply_theme(style_hints.colorScheme())
         self._load_config()
         self._refresh_ports()
         self._sync_timing_controls()
@@ -184,38 +187,88 @@ class PwmApp(QMainWindow):
         scroll.setWidget(content)
         self.setCentralWidget(scroll)
         self.statusBar().showMessage("Not connected.")
+
+    def _apply_theme(self, color_scheme: Qt.ColorScheme | None = None) -> None:
+        if color_scheme is None:
+            color_scheme = QApplication.styleHints().colorScheme()
+        if color_scheme == Qt.ColorScheme.Dark:
+            colors = {
+                "window": "#171a21",
+                "text": "#e5e9f0",
+                "surface": "#202630",
+                "border": "#394454",
+                "group_title": "#dbe5f3",
+                "page_title": "#f2f5fb",
+                "muted": "#aab6c8",
+                "field": "#171d27",
+                "field_border": "#455266",
+                "focus": "#6ca8f5",
+                "button": "#293342",
+                "button_hover": "#354256",
+                "primary": "#3478c8",
+                "primary_hover": "#4389d8",
+                "danger": "#ff8585",
+            }
+        else:
+            colors = {
+                "window": "#f4f6f9",
+                "text": "#202938",
+                "surface": "#ffffff",
+                "border": "#dce2ea",
+                "group_title": "#34445a",
+                "page_title": "#17263c",
+                "muted": "#637187",
+                "field": "#ffffff",
+                "field_border": "#cbd4df",
+                "focus": "#3b78c8",
+                "button": "#ffffff",
+                "button_hover": "#edf2f8",
+                "primary": "#2468b4",
+                "primary_hover": "#1d5899",
+                "danger": "#a63232",
+            }
         self.setStyleSheet(
             """
-            QMainWindow, QWidget { background: #f4f6f9; color: #202938; }
+            QMainWindow, QWidget {
+                background: %(window)s; color: %(text)s;
+            }
             QGroupBox {
-                background: #ffffff; border: 1px solid #dce2ea;
+                background: %(surface)s; border: 1px solid %(border)s;
                 border-radius: 8px; margin-top: 10px; padding: 14px 12px 12px;
                 font-weight: 600;
             }
             QGroupBox::title {
                 subcontrol-origin: margin; left: 10px; padding: 0 5px;
-                color: #34445a;
+                color: %(group_title)s;
             }
-            QLabel#pageTitle { font-size: 19pt; font-weight: 700; color: #17263c; }
-            QLabel#subtitle, QLabel#helpText { color: #637187; }
+            QLabel#pageTitle {
+                font-size: 19pt; font-weight: 700; color: %(page_title)s;
+            }
+            QLabel#subtitle, QLabel#helpText { color: %(muted)s; }
             QLineEdit, QComboBox {
-                background: #ffffff; border: 1px solid #cbd4df;
+                background: %(field)s; border: 1px solid %(field_border)s;
                 border-radius: 5px; padding: 6px 8px; min-height: 20px;
             }
-            QLineEdit:focus, QComboBox:focus { border-color: #3b78c8; }
+            QComboBox QAbstractItemView {
+                background: %(field)s; color: %(text)s;
+                selection-background-color: %(primary)s;
+            }
+            QLineEdit:focus, QComboBox:focus { border-color: %(focus)s; }
             QPushButton {
-                background: #ffffff; border: 1px solid #cbd4df;
+                background: %(button)s; border: 1px solid %(field_border)s;
                 border-radius: 5px; padding: 7px 12px; min-height: 20px;
             }
-            QPushButton:hover { background: #edf2f8; }
+            QPushButton:hover { background: %(button_hover)s; }
             QPushButton#primaryButton {
-                background: #2468b4; border-color: #2468b4; color: white;
+                background: %(primary)s; border-color: %(primary)s; color: white;
                 font-weight: 600;
             }
-            QPushButton#primaryButton:hover { background: #1d5899; }
-            QPushButton#dangerButton { color: #a63232; }
-            QStatusBar { background: #ffffff; border-top: 1px solid #dce2ea; }
-            """
+            QPushButton#primaryButton:hover { background: %(primary_hover)s; }
+            QPushButton#dangerButton { color: %(danger)s; }
+            QStatusBar {
+                background: %(surface)s; border-top: 1px solid %(border)s;
+            }
+            """ % colors
         )
 
     @staticmethod

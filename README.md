@@ -61,6 +61,8 @@ other high-current loads directly. Use an appropriately rated driver. Connect
 TTL UART only with compatible voltage levels; do not connect RS-232 directly.
 
 Settings are saved in `~/.dollatek_pwm_controller.json` using **Save settings**.
+The UI follows the operating system's light or dark display mode and updates
+when the system preference changes.
 
 ## Tests
 
